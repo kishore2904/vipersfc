@@ -116,6 +116,7 @@ describe('App', () => {
     const homeLocationLink = home.querySelector<HTMLAnchorElement>('.training-details .training-location-link');
     expect(homeLocationLink?.textContent).toContain('VAV International School');
     expect(homeLocationLink?.querySelector('svg')).toBeTruthy();
+    expect(homeLocationLink?.firstElementChild?.tagName).toBe('svg');
 
     await router.navigateByUrl('/about');
     fixture.detectChanges();
@@ -123,9 +124,13 @@ describe('App', () => {
     expect(about.querySelector('.about-program-grid')?.textContent).toContain('SDAT Sports Hostel selection');
     expect(about.querySelector('.about-program-facts')?.textContent).toContain('Monday to Saturday');
     expect(about.querySelector('.about-concession')?.textContent).toContain('50% concession');
-    expect(about.querySelector('.about-program-facts .google-map-link')?.getAttribute('href'))
+    const aboutLocationLink = about.querySelector<HTMLAnchorElement>(
+      '.about-program-facts .training-location-link',
+    );
+    expect(aboutLocationLink?.getAttribute('href'))
       .toBe('https://maps.app.goo.gl/umUWwtMqWh19Kgjb6');
-    expect(about.querySelector('.about-program-facts')?.textContent).toContain('VAV International School');
+    expect(aboutLocationLink?.textContent).toContain('VAV International School');
+    expect(aboutLocationLink?.firstElementChild?.tagName).toBe('svg');
     expect(about.querySelector('.about-program-cta')?.getAttribute('href')).toBe('/contact');
   });
 

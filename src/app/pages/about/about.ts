@@ -60,19 +60,19 @@ import { RouterLink } from '@angular/router';
           <div>
             <dt>Location</dt>
             <dd>
-              VAV International School
               <a
-                class="google-map-link"
+                class="training-location-link"
                 href="https://maps.app.goo.gl/umUWwtMqWh19Kgjb6"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Open VAV International School on Google Maps"
                 title="Open in Google Maps"
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+                <svg class="training-location-icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
                   <circle cx="12" cy="10" r="2.5"></circle>
                 </svg>
+                VAV International School
               </a>
             </dd>
           </div>
