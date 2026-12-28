@@ -1,0 +1,103 @@
+<div class="home-page" id="home">
+  <section class="hero" id="about">
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <div class="eyebrow"><span></span> EST. 2020 <span></span></div>
+      <h1>VIPERS <em>FC</em></h1>
+      <p class="hero-motto">TOGETHER WE ARE STRONG</p>
+      <p class="hero-description">A football club built on passion, discipline and unity.<br>More than a team, we are a family.</p>
+      <div class="hero-actions">
+        <a class="button button--gold" routerLink="/squad">Meet the squad <span aria-hidden="true">→</span></a>
+        <a class="button button--outline" routerLink="/about"><span class="play-icon" aria-hidden="true">▶</span> Club story</a>
+      </div>
+    </div>
+    <div class="hero-crest" aria-label="Vipers Football Club crest">
+      <span class="crest crest--large"><span>V</span></span>
+      <strong>VIPERS FOOTBALL CLUB</strong>
+      <small>ESTD. <span>2020</span></small>
+      <b>TOGETHER WE ARE STRONG</b>
+    </div>
+    <div class="hero-bottom-fade"></div>
+  </section>
+
+  <section class="match-strip content-width" aria-label="Match updates">
+    <article class="match-card next-match">
+      <h2><span aria-hidden="true">▦</span> Next match</h2>
+      <div class="match-details">
+        <div class="club-block">
+          <span class="mini-crest"><span>V</span></span>
+          <strong>Vipers FC</strong>
+        </div>
+        <span class="versus">VS</span>
+        <div class="club-block opponent">
+          <span class="opponent-crest">✦</span>
+          <strong>Riverside FC</strong>
+        </div>
+        <div class="match-meta">
+          <span><b aria-hidden="true">▦</b> Sun, 04 Jan 2027</span>
+          <span><b aria-hidden="true">◷</b> 4:30 PM</span>
+          <span><b aria-hidden="true">⌖</b> Vipers Ground</span>
+        </div>
+      </div>
+    </article>
+    <article class="match-card result-card">
+      <h2><span aria-hidden="true">♜</span> Last result</h2>
+      <div class="result-details">
+        <span class="mini-crest"><span>V</span></span>
+        <strong>Vipers FC</strong>
+        <span class="score">2 - 1</span>
+        <strong>Hillcrest FC</strong>
+        <span class="shield shield--red">H</span>
+      </div>
+      <div class="result-meta">League Match <span>•</span> 21 Dec 2026 <b>WIN</b></div>
+    </article>
+  </section>
+
+  <section class="squad-section content-width">
+    <div class="squad-intro">
+      <p class="section-kicker"><span aria-hidden="true">♙</span> The team</p>
+      <h2>Meet the squad</h2>
+      <p>A talented and united squad,<br>ready for every challenge.</p>
+      <a class="button button--outline button--small" routerLink="/squad">View full squad <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="player-grid">
+      @for (player of players; track player.number) {
+        <article class="player-card">
+          <span class="player-number">{{ player.number }}</span>
+          <span class="player-avatar" [class.player-avatar--keeper]="player.position === 'Goalkeeper'" aria-hidden="true">{{ player.initials }}</span>
+          <div class="player-info"><strong>{{ player.name }}</strong><small>{{ player.position }}</small></div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="stories content-width">
+    <div class="news-panel">
+      <div class="section-heading">
+        <h2><span aria-hidden="true">▣</span> Latest news</h2>
+        <a routerLink="/news" aria-label="More news">→</a>
+      </div>
+      <article class="featured-news">
+        <img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=560&q=85" alt="Football team gathered together on the pitch">
+        <div class="news-copy">
+          <span class="tag">Club news</span>
+          <h3>Vipers FC Begin Pre-Season Training for 2027 Campaign</h3>
+          <time datetime="2026-12-28">▦ &nbsp;28 Dec 2026</time>
+        </div>
+      </article>
+    </div>
+    <div class="gallery-panel">
+      <div class="section-heading">
+        <h2><span aria-hidden="true">▧</span> Gallery</h2>
+        <a routerLink="/gallery" aria-label="View gallery">→</a>
+      </div>
+      <div class="gallery-grid">
+        @for (image of gallery; track image.alt) {
+          <a class="gallery-photo" [href]="image.url" target="_blank" rel="noreferrer" [attr.aria-label]="'Open photo: ' + image.alt">
+            <img [src]="image.url" [alt]="image.alt" loading="lazy">
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+</div>
