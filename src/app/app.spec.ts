@@ -82,6 +82,24 @@ describe('App', () => {
     }
   });
 
+  it('should open the Squad page when a Home player card is clicked', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const playerCard = compiled.querySelector<HTMLAnchorElement>('.player-card');
+    expect(playerCard?.getAttribute('href')).toBe('/squad');
+    playerCard?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/squad');
+    expect(compiled.querySelector('.squad-page-grid')).toBeTruthy();
+  });
+
   it('should explain Vipers FC coaching and player opportunities on Home and About', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -93,9 +111,11 @@ describe('App', () => {
     expect(home.querySelector('.training-section')?.textContent).toContain('boys and girls aged 8+');
     expect(home.querySelector('.training-section')?.textContent).toContain('AIFF and AFC licensed coaches');
     expect(home.querySelector('.training-section')?.textContent).toContain('Government school concession');
-    expect(home.querySelector('.training-details .google-map-link')?.getAttribute('href'))
+    expect(home.querySelector('.training-details .training-location-link')?.getAttribute('href'))
       .toBe('https://maps.app.goo.gl/umUWwtMqWh19Kgjb6');
-    expect(home.querySelector('.training-details')?.textContent).toContain('VAV International School');
+    const homeLocationLink = home.querySelector<HTMLAnchorElement>('.training-details .training-location-link');
+    expect(homeLocationLink?.textContent).toContain('VAV International School');
+    expect(homeLocationLink?.querySelector('svg')).toBeTruthy();
 
     await router.navigateByUrl('/about');
     fixture.detectChanges();
@@ -163,6 +183,13 @@ describe('App', () => {
 
     expect(compiled.querySelector('.selected-player-profile h2')?.textContent).toContain('Arjun R');
     expect(compiled.querySelector('.selected-player-details')?.textContent).toContain('Central midfielder');
+    const personalColumns = Array.from(compiled.querySelectorAll('.player-personal-column'));
+    expect(personalColumns).toHaveLength(2);
+    expect(personalColumns[0]?.textContent).toContain('Date of birth');
+    expect(personalColumns[0]?.textContent).toContain('Age');
+    expect(personalColumns[1]?.textContent).toContain('Height');
+    expect(personalColumns[1]?.textContent).toContain('Weight');
+    expect(compiled.querySelector('.player-personal-columns')?.textContent).toContain('Not provided');
     expect(compiled.querySelectorAll('.pitch-slot--active')).toHaveLength(1);
     expect(compiled.querySelector('.pitch-slot--active')?.textContent).toContain('Arjun R');
     expect(compiled.querySelectorAll('.pitch-slot-label')).toHaveLength(10);
@@ -173,6 +200,47 @@ describe('App', () => {
     fixture.detectChanges();
     expect(compiled.querySelector('.selected-player-section')).toBeNull();
     expect(compiled.querySelector('.squad-empty')?.textContent).toContain('Women');
+  });
+
+  it('should show coaching staff, including Kishore in his player and coach roles', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/squad');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelectorAll('.coach-card')).toHaveLength(2);
+    expect(compiled.querySelector('.coaching-staff')?.textContent).toContain('P Kathiravan');
+    expect(compiled.querySelector('.coaching-staff')?.textContent).toContain('Head Coach');
+    const kishoreCoach = Array.from(compiled.querySelectorAll('.coach-card'))
+      .find((card) => card.textContent?.includes('Kishore C'));
+    expect(kishoreCoach?.textContent).toContain('Goalkeeper Coach');
+    const headCoach = Array.from(compiled.querySelectorAll<HTMLButtonElement>('.coach-card'))
+      .find((card) => card.textContent?.includes('P Kathiravan'));
+    headCoach?.click();
+    fixture.detectChanges();
+    expect(headCoach?.getAttribute('aria-expanded')).toBe('true');
+    expect(compiled.querySelector('.selected-coach-description')?.textContent)
+      .toContain('Leads the Vipers FC coaching program');
+    expect(compiled.querySelector('.selected-coach-info')?.textContent).toContain('Player development');
+
+    const kishoreCoachButton = Array.from(compiled.querySelectorAll<HTMLButtonElement>('.coach-card'))
+      .find((card) => card.textContent?.includes('Kishore C'));
+    kishoreCoachButton?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.selected-coach-description')?.textContent)
+      .toContain('to support the club’s goalkeepers');
+    expect(compiled.querySelector('.selected-coach-info')?.textContent).toContain('Goalkeeping fundamentals');
+    expect(compiled.querySelector('.selected-coach-player-role')?.textContent)
+      .toContain('Also a Men’s squad player · Forward');
+    kishoreCoachButton?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.selected-coach-section')).toBeNull();
+
+    compiled.querySelector<HTMLButtonElement>('.squad-filter-group--ages .squad-filter')?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.squad-empty')).toBeTruthy();
+    expect(compiled.querySelectorAll('.coach-card')).toHaveLength(2);
   });
 
   it('should require football player and emergency contact details in the profile', async () => {

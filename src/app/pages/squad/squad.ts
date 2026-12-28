@@ -9,6 +9,9 @@ interface SquadMember {
   name: string;
   position: string;
   initials: string;
+  dateOfBirth: string | null;
+  heightCm: number | null;
+  weightKg: number | null;
   team: TeamCategory;
   ageCategory: AgeCategory;
   fieldSlot: string;
@@ -28,6 +31,15 @@ interface FormationSlot {
   shortLabel: string;
   row: string;
   column: string;
+}
+
+interface Coach {
+  name: string;
+  role: string;
+  initials: string;
+  description: string;
+  focusAreas: string[];
+  squadRole?: string;
 }
 
 @Component({
@@ -121,6 +133,16 @@ interface FormationSlot {
               <div><dt>Age group</dt><dd>{{ selectedAgeLabel() }}</dd></div>
               <div><dt>Formation role</dt><dd>{{ player.fieldPosition }}</dd></div>
             </dl>
+            <div class="player-personal-columns">
+              <dl class="player-personal-column">
+                <div><dt>Date of birth</dt><dd>{{ formatDateOfBirth(player.dateOfBirth) }}</dd></div>
+                <div><dt>Age</dt><dd>{{ ageFromDateOfBirth(player.dateOfBirth) }}</dd></div>
+              </dl>
+              <dl class="player-personal-column">
+                <div><dt>Height</dt><dd>{{ formatHeight(player.heightCm) }}</dd></div>
+                <div><dt>Weight</dt><dd>{{ formatWeight(player.weightKg) }}</dd></div>
+              </dl>
+            </div>
           </article>
 
           <section class="formation-panel" aria-label="Player position on the pitch">
@@ -164,10 +186,89 @@ interface FormationSlot {
       } @else if (players().length) {
         <p class="squad-selection-hint">Select a player to view their details and position on the 1–4–3–3 pitch.</p>
       }
+
+      <section class="coaching-staff" aria-labelledby="coaching-staff-heading">
+        <header class="coaching-staff-heading">
+          <div>
+            <p class="section-kicker">Guidance on and off the pitch</p>
+            <h2 id="coaching-staff-heading">Coaching staff</h2>
+          </div>
+        </header>
+        <div class="coaching-staff-grid">
+          @for (coach of coaches; track coach.name) {
+            <button
+              class="coach-card"
+              type="button"
+              [class.coach-card--selected]="selectedCoach()?.name === coach.name"
+              [attr.aria-expanded]="selectedCoach()?.name === coach.name"
+              [attr.aria-controls]="selectedCoach()?.name === coach.name ? 'selected-coach-details' : null"
+              (click)="selectCoach(coach)"
+            >
+              <span class="coach-avatar" aria-hidden="true">{{ coach.initials }}</span>
+              <div class="coach-info">
+                <h3>{{ coach.name }}</h3>
+                <p class="coach-role">{{ coach.role }}</p>
+                <span class="coach-card-hint">View coach details</span>
+              </div>
+            </button>
+          }
+        </div>
+        @if (selectedCoach(); as coach) {
+          <section class="selected-coach-section" id="selected-coach-details" aria-label="Selected coach details">
+            <article class="selected-coach-panel">
+              <div class="selected-coach-profile">
+                <span class="selected-coach-avatar" aria-hidden="true">{{ coach.initials }}</span>
+                <div>
+                  <p class="section-kicker">Coach profile</p>
+                  <h3>{{ coach.name }}</h3>
+                  <p class="selected-coach-role">{{ coach.role }}</p>
+                </div>
+              </div>
+              <div class="selected-coach-info">
+                <div>
+                  <p class="section-kicker">About</p>
+                  <p class="selected-coach-description">{{ coach.description }}</p>
+                </div>
+                <div>
+                  <p class="section-kicker">Coaching focus</p>
+                  <div class="coach-focus" aria-label="Coaching focus areas">
+                    @for (focus of coach.focusAreas; track focus) {
+                      <span>{{ focus }}</span>
+                    }
+                  </div>
+                </div>
+                @if (coach.squadRole) {
+                  <div class="selected-coach-player-role">
+                    <p class="section-kicker">Squad role</p>
+                    <p>{{ coach.squadRole }}</p>
+                  </div>
+                }
+              </div>
+            </article>
+          </section>
+        }
+      </section>
     </section>
   `,
 })
 export class SquadPage {
+  protected readonly coaches: Coach[] = [
+    {
+      name: 'P Kathiravan',
+      role: 'Head Coach',
+      initials: 'PK',
+      description: 'Leads the Vipers FC coaching program and player development.',
+      focusAreas: ['Team coaching', 'Player development'],
+    },
+    {
+      name: 'Kishore C',
+      role: 'Goalkeeper Coach',
+      initials: 'KC',
+      description: 'Provides position-specific training to support the club’s goalkeepers.',
+      focusAreas: ['Goalkeeping fundamentals', 'Match preparation'],
+      squadRole: 'Also a Men’s squad player · Forward',
+    },
+  ];
   protected readonly teams: TeamCategory[] = ['Men', 'Women'];
   protected readonly ageGroups: AgeGroup[] = [
     { id: 'u14', label: 'Under 14', shortLabel: 'U14' },
@@ -191,6 +292,7 @@ export class SquadPage {
   protected readonly selectedTeam = signal<TeamCategory>('Men');
   protected readonly selectedAge = signal<AgeCategory>('above21');
   protected readonly selectedPlayer = signal<SquadMember | null>(null);
+  protected readonly selectedCoach = signal<Coach | null>(null);
   protected readonly players = computed(() =>
     this.allPlayers.filter(
       (player) => player.team === this.selectedTeam() && player.ageCategory === this.selectedAge(),
@@ -208,6 +310,9 @@ export class SquadPage {
       name: 'Kishore C',
       position: 'Forward',
       initials: 'KC',
+      dateOfBirth: null,
+      heightCm: null,
+      weightKg: null,
       team: 'Men',
       ageCategory: 'above21',
       fieldSlot: 'st',
@@ -219,6 +324,9 @@ export class SquadPage {
       name: 'Arjun R',
       position: 'Midfielder',
       initials: 'AR',
+      dateOfBirth: null,
+      heightCm: null,
+      weightKg: null,
       team: 'Men',
       ageCategory: 'above21',
       fieldSlot: 'cm',
@@ -230,6 +338,9 @@ export class SquadPage {
       name: 'Vishnu P',
       position: 'Defender',
       initials: 'VP',
+      dateOfBirth: null,
+      heightCm: null,
+      weightKg: null,
       team: 'Men',
       ageCategory: 'above21',
       fieldSlot: 'lcb',
@@ -241,6 +352,9 @@ export class SquadPage {
       name: 'Nithin S',
       position: 'Goalkeeper',
       initials: 'NS',
+      dateOfBirth: null,
+      heightCm: null,
+      weightKg: null,
       team: 'Men',
       ageCategory: 'above21',
       fieldSlot: 'gk',
@@ -259,6 +373,47 @@ export class SquadPage {
   }
 
   protected selectPlayer(player: SquadMember): void {
+    this.selectedCoach.set(null);
     this.selectedPlayer.set(player);
+  }
+
+  protected selectCoach(coach: Coach): void {
+    this.selectedPlayer.set(null);
+    this.selectedCoach.update((current) => current?.name === coach.name ? null : coach);
+  }
+
+  protected formatDateOfBirth(dateOfBirth: string | null): string {
+    if (!dateOfBirth) {
+      return 'Not provided';
+    }
+
+    const [year, month, day] = dateOfBirth.split('-').map(Number);
+    return new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(year, month - 1, day));
+  }
+
+  protected ageFromDateOfBirth(dateOfBirth: string | null): string {
+    if (!dateOfBirth) {
+      return 'Not provided';
+    }
+
+    const [year, month, day] = dateOfBirth.split('-').map(Number);
+    const today = new Date();
+    const birthdayNotReached =
+      today.getMonth() + 1 < month ||
+      (today.getMonth() + 1 === month && today.getDate() < day);
+    const age = today.getFullYear() - year - Number(birthdayNotReached);
+    return `${age} years`;
+  }
+
+  protected formatHeight(heightCm: number | null): string {
+    return heightCm === null ? 'Not provided' : `${heightCm} cm`;
+  }
+
+  protected formatWeight(weightKg: number | null): string {
+    return weightKg === null ? 'Not provided' : `${weightKg} kg`;
   }
 }

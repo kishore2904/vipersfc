@@ -62,11 +62,15 @@
     </div>
     <div class="player-grid">
       @for (player of players; track player.number) {
-        <article class="player-card">
+        <a
+          class="player-card"
+          routerLink="/squad"
+          [attr.aria-label]="'View the squad: ' + player.name + ', ' + player.position"
+        >
           <span class="player-number">{{ player.number }}</span>
           <span class="player-avatar" [class.player-avatar--keeper]="player.position === 'Goalkeeper'" aria-hidden="true">{{ player.initials }}</span>
           <div class="player-info"><strong>{{ player.name }}</strong><small>{{ player.position }}</small></div>
-        </article>
+        </a>
       }
     </div>
   </section>
@@ -101,22 +105,20 @@
       <p><strong>Who</strong><span>Boys and girls aged 8+</span></p>
       <p>
         <strong>Where</strong>
-        <span>
+        <a
+          class="training-location-link"
+          href="https://maps.app.goo.gl/umUWwtMqWh19Kgjb6"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open VAV International School on Google Maps"
+          title="Open in Google Maps"
+        >
           VAV International School
-          <a
-            class="google-map-link"
-            href="https://maps.app.goo.gl/umUWwtMqWh19Kgjb6"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open VAV International School on Google Maps"
-            title="Open in Google Maps"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
-              <circle cx="12" cy="10" r="2.5"></circle>
-            </svg>
-          </a>
-        </span>
+          <svg class="training-location-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+        </a>
       </p>
       <p><strong>When</strong><span>Monday–Saturday · 6:00–7:30 am · 6:30–10:00 pm</span></p>
     </div>

@@ -640,6 +640,38 @@
   background: #11100d;
 }
 
+.training-location-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  color: #f0dfc0;
+  font-size: 10px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.training-location-link:hover {
+  color: var(--color-gold-light);
+  text-decoration: underline;
+}
+
+.training-location-link:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 3px;
+}
+
+.training-location-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
 .google-map-link {
   display: inline-grid;
   place-items: center;
@@ -775,11 +807,14 @@
   overflow: hidden;
   border: 1px solid var(--color-gold-dark);
   border-radius: 11px;
+  color: inherit;
   background:
     radial-gradient(ellipse at 50% 34%, rgb(223 169 54 / 11%), transparent 48%),
     linear-gradient(145deg, #1a1711, #090908);
   box-shadow: inset 0 0 25px rgb(0 0 0 / 38%);
   transition: border-color 180ms ease, transform 180ms ease;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .player-avatar,
@@ -819,6 +854,12 @@
 .player-card:hover {
   border-color: var(--color-gold);
   transform: translateY(-3px);
+}
+
+.player-card:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 3px;
 }
 
 .player-number {
