@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AboutPage } from './pages/about/about';
+import { ContactPage } from './pages/contact/contact';
 import { FixturesPage } from './pages/fixtures/fixtures';
 import { GalleryPage } from './pages/gallery/gallery';
 import { HomePage } from './pages/home/home';
@@ -17,7 +18,7 @@ export const routes: Routes = [
     title: 'Vipers FC | Home',
     data: {
       description:
-        'Visit the official Vipers FC website to meet the squad, follow fixtures and results, and read the latest club news.',
+        'Discover Vipers FC football coaching at VAV International School for boys and girls aged 8+, with licensed coaches, skills and fitness training, match exposure, and government-school concessions.',
     },
   },
   {
@@ -26,7 +27,16 @@ export const routes: Routes = [
     title: 'About Vipers FC | Our Club',
     data: {
       description:
-        'Learn about Vipers FC, founded in 2020 and built on passion, discipline, unity, and love for football.',
+        'Learn about Vipers FC football coaching at VAV International School for boys and girls aged 8+, led by licensed coaches with match and tournament opportunities.',
+    },
+  },
+  {
+    path: 'contact',
+    component: ContactPage,
+    title: 'Contact Vipers FC | Get in Touch',
+    data: {
+      description:
+        'Contact Vipers FC by email or connect with the club on its official Instagram and Facebook pages.',
     },
   },
   {

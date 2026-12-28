@@ -42,9 +42,14 @@ describe('App', () => {
     await router.navigateByUrl('/about');
     expect(document.title).toBe('About Vipers FC | Our Club');
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content'))
-      .toContain('passion, discipline, unity');
+      .toContain('football coaching at VAV International School');
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content'))
       .toContain('index, follow');
+
+    await router.navigateByUrl('/contact');
+    expect(document.title).toBe('Contact Vipers FC | Get in Touch');
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content'))
+      .toContain('official Instagram and Facebook pages');
 
     await router.navigateByUrl('/profile');
     expect(document.title).toBe('Member Profile | Vipers FC');
@@ -59,6 +64,7 @@ describe('App', () => {
     const pages = [
       ['/', '.home-page'],
       ['/about', '.about-story'],
+      ['/contact', '.contact-layout'],
       ['/squad', '.squad-page-grid'],
       ['/fixtures', '.schedule-list'],
       ['/results', '.result-row'],
@@ -74,6 +80,55 @@ describe('App', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector(selector)).toBeTruthy();
     }
+  });
+
+  it('should explain Vipers FC coaching and player opportunities on Home and About', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    const home = fixture.nativeElement as HTMLElement;
+    expect(home.querySelector('.training-section')?.textContent).toContain('boys and girls aged 8+');
+    expect(home.querySelector('.training-section')?.textContent).toContain('AIFF and AFC licensed coaches');
+    expect(home.querySelector('.training-section')?.textContent).toContain('Government school concession');
+    expect(home.querySelector('.training-details .google-map-link')?.getAttribute('href'))
+      .toBe('https://maps.app.goo.gl/umUWwtMqWh19Kgjb6');
+    expect(home.querySelector('.training-details')?.textContent).toContain('VAV International School');
+
+    await router.navigateByUrl('/about');
+    fixture.detectChanges();
+    const about = fixture.nativeElement as HTMLElement;
+    expect(about.querySelector('.about-program-grid')?.textContent).toContain('SDAT Sports Hostel selection');
+    expect(about.querySelector('.about-program-facts')?.textContent).toContain('Monday to Saturday');
+    expect(about.querySelector('.about-concession')?.textContent).toContain('50% concession');
+    expect(about.querySelector('.about-program-facts .google-map-link')?.getAttribute('href'))
+      .toBe('https://maps.app.goo.gl/umUWwtMqWh19Kgjb6');
+    expect(about.querySelector('.about-program-facts')?.textContent).toContain('VAV International School');
+    expect(about.querySelector('.about-program-cta')?.getAttribute('href')).toBe('/contact');
+  });
+
+  it('should show the club email and official social channels on the contact page', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/contact');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.main-nav a[href="/contact"]')?.textContent?.trim()).toBe('Contact');
+    expect(compiled.querySelector('.contact-email-link')?.getAttribute('href')).toBe('mailto:hello@vipersfc.com');
+    expect(compiled.querySelector('.contact-social-link[aria-label="Vipers FC on Instagram"]')?.getAttribute('href'))
+      .toContain('instagram.com/vipersfc_udt');
+    expect(compiled.querySelector('.contact-social-link[aria-label="Vipers FC on Facebook"]')?.getAttribute('href'))
+      .toContain('facebook.com/share/18xx6BsiAr');
+    expect(compiled.querySelector('.contact-location-link')?.getAttribute('href'))
+      .toBe('https://maps.app.goo.gl/umUWwtMqWh19Kgjb6');
+    expect(compiled.querySelector('input[name="name"]')?.hasAttribute('required')).toBe(true);
+    expect(compiled.querySelector('input[name="email"]')?.getAttribute('type')).toBe('email');
+    expect(compiled.querySelector('textarea[name="message"]')?.hasAttribute('required')).toBe(true);
+    expect(compiled.querySelector('.contact-form-submit small')?.textContent)
+      .toContain('not sent automatically');
   });
 
   it('should filter squad categories and show the selected player in the formation', async () => {

@@ -17,6 +17,7 @@
   <nav class="main-nav" [class.main-nav--open]="menuOpen()" aria-label="Main navigation">
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen.set(false)">Home</a>
     <a routerLink="/about" routerLinkActive="active" (click)="menuOpen.set(false)">About</a>
+    <a routerLink="/contact" routerLinkActive="active" (click)="menuOpen.set(false)">Contact</a>
     <a routerLink="/squad" routerLinkActive="active" (click)="menuOpen.set(false)">Squad</a>
     <a routerLink="/fixtures" routerLinkActive="active" (click)="menuOpen.set(false)">Fixtures</a>
     <a routerLink="/results" routerLinkActive="active" (click)="menuOpen.set(false)">Results</a>

@@ -12,7 +12,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
-const sitemapPaths = ['/', '/about', '/squad', '/fixtures', '/results', '/news', '/gallery'];
+const sitemapPaths = ['/', '/about', '/contact', '/squad', '/fixtures', '/results', '/news', '/gallery'];
 
 function getPublicOrigin(request: Request): string {
   const host = request.get('host');
