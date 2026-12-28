@@ -1,0 +1,131 @@
+<section class="inner-page profile-page">
+  @if (auth.isAuthenticated()) {
+    @if (auth.profile(); as user) {
+      <header class="page-heading">
+        <p class="section-kicker">Vipers FC · Member profile</p>
+        <h1>Your <em>profile</em></h1>
+        <p>Manage your member details and profile photo.</p>
+      </header>
+
+      <div class="profile-layout">
+        <aside class="profile-card">
+          <div class="profile-avatar-large">
+            @if (user.photoDataUrl) {
+              <img [src]="user.photoDataUrl" [alt]="user.firstName + ' ' + user.lastName">
+            } @else {
+              <span>{{ auth.initials() }}</span>
+            }
+          </div>
+          <h2>{{ user.firstName }} {{ user.lastName }}</h2>
+          <p>Vipers FC Member</p>
+
+          <div class="profile-photo-actions">
+            <label class="photo-upload button button--outline">
+              <input type="file" accept="image/*" aria-label="Upload a profile photo" (change)="onPhotoSelected($event)">
+              {{ user.photoDataUrl ? 'Change photo' : 'Add profile photo' }}
+            </label>
+            @if (user.photoDataUrl) {
+              <button class="text-button" type="button" (click)="removePhoto(user)">Remove photo</button>
+            }
+          </div>
+          <p class="photo-help">Image files up to 2 MB. Stored in this browser session only.</p>
+        </aside>
+
+        <section class="profile-details" aria-labelledby="profile-details-heading">
+          <div class="profile-details-heading">
+            <div>
+              <p class="section-kicker">Your account</p>
+              <h2 id="profile-details-heading">Personal details</h2>
+            </div>
+            <button class="button button--outline button--small" type="button" (click)="auth.logout()">Log out</button>
+          </div>
+
+          <dl class="profile-detail-list">
+            <div class="profile-detail"><dt>First name</dt><dd>{{ user.firstName }}</dd></div>
+            <div class="profile-detail"><dt>Last name</dt><dd>{{ user.lastName }}</dd></div>
+            <div class="profile-detail"><dt>Email address</dt><dd>{{ user.email }}</dd></div>
+            <div class="profile-detail"><dt>Contact number</dt><dd>{{ user.phoneNumber ? '+91 ' + user.phoneNumber : 'Not added yet' }}</dd></div>
+            <div class="profile-detail"><dt>Emergency contact</dt><dd>{{ user.emergencyContactPhone ? user.emergencyContactName + ' · +91 ' + user.emergencyContactPhone : 'Not added yet' }}</dd></div>
+            <div class="profile-detail"><dt>Account</dt><dd>Demo member</dd></div>
+          </dl>
+          <p class="demo-auth-note">This demo profile is saved for this browser tab. No password is stored.</p>
+        </section>
+      </div>
+
+      <section class="player-details-card" aria-labelledby="player-details-heading">
+        <div class="player-details-heading">
+          <div>
+            <p class="section-kicker">Player information</p>
+            <h2 id="player-details-heading">Football player details</h2>
+          </div>
+          <span class="required-note">All fields required</span>
+        </div>
+
+        <form #playerDetailsForm="ngForm" (ngSubmit)="savePlayerDetails(user)">
+          <div class="player-details-grid">
+            <label class="auth-field">
+              Date of birth
+              <input
+                type="date"
+                name="dateOfBirth"
+                [(ngModel)]="user.dateOfBirth"
+                [max]="latestBirthDate"
+                required
+              >
+            </label>
+            <label class="auth-field">
+              Playing position
+              <select name="playingPosition" [(ngModel)]="user.playingPosition" required>
+                <option value="" disabled>Select a position</option>
+                <option value="Goalkeeper">Goalkeeper</option>
+                <option value="Defender">Defender</option>
+                <option value="Midfielder">Midfielder</option>
+                <option value="Forward">Forward</option>
+              </select>
+            </label>
+            <label class="auth-field">
+              Height (cm)
+              <input type="number" name="heightCm" [(ngModel)]="user.heightCm" min="100" max="250" step="1" placeholder="e.g. 178" required>
+            </label>
+            <label class="auth-field">
+              Weight (kg)
+              <input type="number" name="weightKg" [(ngModel)]="user.weightKg" min="20" max="250" step="0.1" placeholder="e.g. 72.5" required>
+            </label>
+            <label class="auth-field">
+              Contact number
+              <span class="phone-input">
+                <span aria-hidden="true">+91</span>
+                <input type="tel" name="phoneNumber" [(ngModel)]="user.phoneNumber" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" title="Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9" required>
+              </span>
+            </label>
+            <label class="auth-field">
+              Emergency contact name
+              <input type="text" name="emergencyContactName" [(ngModel)]="user.emergencyContactName" autocomplete="off" placeholder="Contact’s full name" required>
+            </label>
+            <label class="auth-field">
+              Emergency contact number
+              <span class="phone-input">
+                <span aria-hidden="true">+91</span>
+                <input type="tel" name="emergencyContactPhone" [(ngModel)]="user.emergencyContactPhone" pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="9876543210" title="Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9" required>
+              </span>
+            </label>
+          </div>
+          <button class="button button--gold player-details-submit" type="submit" [disabled]="playerDetailsForm.invalid">Save player details</button>
+          @if (message()) {
+            <p class="auth-message" role="status">{{ message() }}</p>
+          }
+        </form>
+      </section>
+    }
+  } @else {
+    <div class="profile-empty">
+      <p class="section-kicker">Member profile</p>
+      <h1>Sign in to view your <em>profile</em></h1>
+      <p>Your profile details appear here after you log in or create a demo account.</p>
+      <div class="hero-actions">
+        <a class="button button--gold" routerLink="/login">Login</a>
+        <a class="button button--outline" routerLink="/signup">Sign up</a>
+      </div>
+    </div>
+  }
+</section>

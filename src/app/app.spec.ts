@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AuthStore } from './services/auth-store';
+import { SeoService } from './services/seo';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -24,6 +26,30 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-header')).toBeTruthy();
     expect(compiled.querySelector('app-footer')).toBeTruthy();
+    expect(compiled.querySelectorAll('.footer-socials a')).toHaveLength(2);
+    expect(compiled.querySelector('.footer-socials a[aria-label="Vipers FC on Instagram"]')?.getAttribute('href'))
+      .toContain('instagram.com/vipersfc_udt');
+    expect(compiled.querySelector('.footer-socials a[aria-label="Vipers FC on Facebook"]')?.getAttribute('href'))
+      .toContain('facebook.com/share/18xx6BsiAr');
+  });
+
+  it('should set route-specific SEO descriptions and hide member pages from indexing', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(SeoService);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/about');
+    expect(document.title).toBe('About Vipers FC | Our Club');
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content'))
+      .toContain('passion, discipline, unity');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content'))
+      .toContain('index, follow');
+
+    await router.navigateByUrl('/profile');
+    expect(document.title).toBe('Member Profile | Vipers FC');
+    expect(document.querySelector('meta[name="robots"]')?.getAttribute('content'))
+      .toBe('noindex, nofollow');
   });
 
   it('should navigate to a component for each menu page', async () => {
@@ -38,6 +64,9 @@ describe('App', () => {
       ['/results', '.result-row'],
       ['/news', '.news-page-grid'],
       ['/gallery', '.gallery-page-grid'],
+      ['/login', '.auth-card'],
+      ['/signup', '.auth-card'],
+      ['/profile', '.profile-page'],
     ];
 
     for (const [path, selector] of pages) {
@@ -45,6 +74,69 @@ describe('App', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector(selector)).toBeTruthy();
     }
+  });
+
+  it('should filter squad categories and show the selected player in the formation', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/squad');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const ageFilters = Array.from(compiled.querySelectorAll<HTMLButtonElement>(
+      '.squad-filter-group--ages .squad-filter',
+    ));
+    expect(ageFilters.map((button) => button.textContent?.trim())).toEqual([
+      'Under 14',
+      'Under 17',
+      'Under 21',
+      'Above 21',
+    ]);
+
+    ageFilters[0].click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.squad-empty')?.textContent).toContain('roster for this category has not been added');
+    expect(compiled.querySelector('.squad-page-grid')).toBeNull();
+
+    ageFilters[3].click();
+    fixture.detectChanges();
+    const arjunCard = Array.from(compiled.querySelectorAll<HTMLButtonElement>('.squad-member'))
+      .find((button) => button.textContent?.includes('Arjun R'));
+    expect(arjunCard).toBeTruthy();
+    arjunCard?.click();
+    fixture.detectChanges();
+
+    expect(compiled.querySelector('.selected-player-profile h2')?.textContent).toContain('Arjun R');
+    expect(compiled.querySelector('.selected-player-details')?.textContent).toContain('Central midfielder');
+    expect(compiled.querySelectorAll('.pitch-slot--active')).toHaveLength(1);
+    expect(compiled.querySelector('.pitch-slot--active')?.textContent).toContain('Arjun R');
+    expect(compiled.querySelectorAll('.pitch-slot-label')).toHaveLength(10);
+
+    const womenFilter = Array.from(compiled.querySelectorAll<HTMLButtonElement>('.squad-filter'))
+      .find((button) => button.textContent?.trim() === 'Women');
+    womenFilter?.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.selected-player-section')).toBeNull();
+    expect(compiled.querySelector('.squad-empty')?.textContent).toContain('Women');
+  });
+
+  it('should require football player and emergency contact details in the profile', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    TestBed.inject(AuthStore).createDemoProfile({
+      firstName: 'Test',
+      lastName: 'Player',
+      email: 'test@example.com',
+    });
+    await TestBed.inject(Router).navigateByUrl('/profile');
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelectorAll('.player-details-grid [required]')).toHaveLength(7);
+    expect(compiled.querySelector('#player-details-heading')?.textContent).toContain('Football player details');
+    expect(compiled.querySelector('input[name="phoneNumber"]')?.getAttribute('pattern')).toBe('[6-9][0-9]{9}');
+    expect(compiled.querySelectorAll('.phone-input > span')[0]?.textContent).toBe('+91');
+    TestBed.inject(AuthStore).logout();
   });
 
   it('should toggle the navigation menu', () => {

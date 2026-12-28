@@ -24,10 +24,25 @@
     <a routerLink="/gallery" routerLinkActive="active" (click)="menuOpen.set(false)">Gallery</a>
   </nav>
 
-  <a class="auth-link" routerLink="/login" routerLinkActive="active">
-    <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 12a4.25 4.25 0 1 0 0-8.5A4.25 4.25 0 0 0 12 12Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z" />
-    </svg>
-    Login / Sign up
-  </a>
+  @if (auth.isAuthenticated()) {
+    @if (auth.profile(); as user) {
+      <div class="profile-actions">
+        <a class="profile-trigger" routerLink="/profile" [attr.aria-label]="'View profile for ' + user.firstName + ' ' + user.lastName">
+          @if (user.photoDataUrl) {
+            <img class="profile-trigger-photo" [src]="user.photoDataUrl" alt="">
+          } @else {
+            <span>{{ auth.initials() }}</span>
+          }
+        </a>
+        <button class="logout-button" type="button" aria-label="Log out" title="Log out" (click)="auth.logout()">↪</button>
+      </div>
+    }
+  } @else {
+    <a class="auth-link" routerLink="/login" routerLinkActive="active">
+      <svg class="auth-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 12a4.25 4.25 0 1 0 0-8.5A4.25 4.25 0 0 0 12 12Zm0 2c-4.1 0-7.5 2.1-7.5 4.7V21h15v-2.3c0-2.6-3.4-4.7-7.5-4.7Z" />
+      </svg>
+      Login / Sign up
+    </a>
+  }
 </header>

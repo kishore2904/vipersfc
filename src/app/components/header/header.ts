@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { afterNextRender, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthStore } from '../../services/auth-store';
 
 @Component({
   imports: [RouterLink, RouterLinkActive],
@@ -7,5 +8,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './header.html',
 })
 export class Header {
+  protected readonly auth = inject(AuthStore);
   protected readonly menuOpen = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.auth.restoreSession());
+  }
 }

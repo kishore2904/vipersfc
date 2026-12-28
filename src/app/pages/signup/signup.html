@@ -1,0 +1,98 @@
+<section class="auth-page inner-page">
+  <div class="auth-layout">
+    <aside class="auth-story">
+      <span class="crest crest--large auth-story-crest" aria-hidden="true"><span>V</span></span>
+      <p class="section-kicker">Vipers FC · Member portal</p>
+      <h1>Find your<br><em>place here.</em></h1>
+      <p>Join the Vipers FC family and be part of every moment, on and off the pitch.</p>
+      <div class="auth-story-line"><span></span> EST. 2020 · VIPERS FOOTBALL CLUB</div>
+    </aside>
+
+    <div class="auth-card">
+      <nav class="auth-tabs" aria-label="Account access">
+        <a class="auth-tab" routerLink="/login">Login</a>
+        <span class="auth-tab auth-tab--active" aria-current="page">Sign up</span>
+      </nav>
+
+      <p class="section-kicker">Join the club</p>
+      <h2>Create your account</h2>
+      <p class="auth-intro">A few details and you’re ready to join the Vipers FC community.</p>
+      <p class="demo-auth-note">Demo mode: your profile is stored in this browser session; passwords are not saved.</p>
+
+      <form #signupForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="auth-field-row">
+          <label class="auth-field">
+            First name
+            <input
+              type="text"
+              name="firstName"
+              [(ngModel)]="firstName"
+              placeholder="First name"
+              autocomplete="given-name"
+              required
+            >
+          </label>
+          <label class="auth-field">
+            Last name
+            <input
+              type="text"
+              name="lastName"
+              [(ngModel)]="lastName"
+              placeholder="Last name"
+              autocomplete="family-name"
+              required
+            >
+          </label>
+        </div>
+        <label class="auth-field">
+          Email address
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+            email
+          >
+        </label>
+        <div class="auth-field-row">
+          <label class="auth-field">
+            Password
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="password"
+              placeholder="At least 8 characters"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            >
+          </label>
+          <label class="auth-field">
+            Confirm password
+            <input
+              type="password"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              placeholder="Enter it again"
+              autocomplete="new-password"
+              required
+            >
+          </label>
+        </div>
+
+        <button
+          class="button button--gold auth-submit"
+          type="submit"
+          [disabled]="signupForm.invalid"
+        >Create account</button>
+        @if (message()) {
+          <p class="auth-message" role="status">{{ message() }}</p>
+        }
+      </form>
+
+      <p class="auth-switch">Already have an account? <a routerLink="/login">Login</a></p>
+    </div>
+  </div>
+</section>

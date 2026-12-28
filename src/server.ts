@@ -5,12 +5,38 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import type { Request } from 'express';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+const sitemapPaths = ['/', '/about', '/squad', '/fixtures', '/results', '/news', '/gallery'];
+
+function getPublicOrigin(request: Request): string {
+  const host = request.get('host');
+  if (!host) {
+    throw new Error('A host header is required to build public SEO URLs.');
+  }
+
+  return new URL(`${request.protocol}://${host}`).origin;
+}
+
+app.get('/robots.txt', (req, res) => {
+  const origin = getPublicOrigin(req);
+  res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = getPublicOrigin(req);
+  const urls = sitemapPaths
+    .map((path) => `  <url><loc>${origin}${path}</loc></url>`)
+    .join('\n');
+  res
+    .type('application/xml')
+    .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
